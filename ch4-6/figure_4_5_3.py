@@ -1,4 +1,4 @@
-"""Figure (5): a trimmed, oriented hyperbolic paraboloid matching the reference.
+"""Figure (3): two sheets of x²/a² - y²/b² - z²/c² = 1.
 
 Set PYVISTA_SCREENSHOT to save a PNG instead of opening a window.
 """
@@ -6,21 +6,23 @@ Set PYVISTA_SCREENSHOT to save a PNG instead of opening a window.
 import os
 import numpy as np
 import pyvista as pv
+from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
 
 
-# The reference has +x lower-right and +y upper-right.
-azimuth, elevation = np.deg2rad([-35.0, 23.1])
-VIEW = np.array([np.cos(elevation)*np.cos(azimuth),
-                 np.cos(elevation)*np.sin(azimuth), np.sin(elevation)])
-CAMERA_UP = np.array([0.0, 0.0, 1.0])
+# This particular reference looks along a direction in the xy-plane.
+# Its projection puts +x upward, +y downward, and +z to the right.
+# x and y overlap on the page but remain perpendicular axes in 3-D.
+angle = np.deg2rad(18.0)
+VIEW = np.array([np.sin(angle), np.cos(angle), 0.0])
+CAMERA_UP = np.array([1.0, 0.0, 0.0])
 VIEW = VIEW / np.linalg.norm(VIEW)
 RIGHT = np.cross(CAMERA_UP, VIEW)
 RIGHT /= np.linalg.norm(RIGHT)
 UP = np.cross(VIEW, RIGHT)
 
 save_image = os.environ.get("PYVISTA_SCREENSHOT")
-p = pv.Plotter(off_screen=save_image is not None, window_size=(1000, 700))
+p = pv.Plotter(off_screen=save_image is not None, window_size=(650, 800))
 p.set_background("white")
 p.enable_anti_aliasing("ssaa")
 p.camera_position = [30.0 * VIEW, (0, 0, 0), CAMERA_UP]
@@ -50,6 +52,18 @@ def add_surface(mesh):
     p.add_mesh(mesh, color="#91ECEB", smooth_shading=True, show_edges=False,
                ambient=0.85, diffuse=0.70, specular=0.08, specular_power=18,
                reset_camera=False, render=False)
+    outline = vtkPolyDataSilhouette()
+    outline.SetInputData(mesh)
+    outline.SetCamera(p.camera)
+    outline.SetDirectionToSpecifiedVector()
+    outline.SetVector(*p.camera.GetViewPlaneNormal())
+    # Keep the silhouette correct for both oblique views and mouse rotation.
+    p.camera.AddObserver("ModifiedEvent", lambda camera, event, edge=outline:
+                         edge.SetVector(*camera.GetViewPlaneNormal()))
+    outline.SetEnableFeatureAngle(False)
+    outline.SetBorderEdges(False)  # Rims are drawn separately, often dashed.
+    p.add_mesh(outline, color="#202020", line_width=1.8, lighting=False,
+               reset_camera=False, render=False)
 
 
 def add_curve(points, dashed=False, keep=None, width=2.0, on_top=True, name=None):
@@ -58,7 +72,7 @@ def add_curve(points, dashed=False, keep=None, width=2.0, on_top=True, name=None
         keep = np.ones(len(points), dtype=bool)
     # Only line cells: implicit vertex cells would fill the gaps in dashes.
     mesh = pv.PolyData()
-    mesh.points = points if on_top else points + 0.002*VIEW
+    mesh.points = points
     cells = []
     for i in range(len(points)-1):
         if keep[i] and keep[i+1] and (not dashed or (i//6) % 2 == 0):
@@ -131,51 +145,21 @@ def finish(number):
         p.show()
 
 
-def saddle_points(s, t):
-    u = s + (0.35 - 0.115*(s + 0.9))*(1-t*t)
-    lower = 0.70 - 0.30*t
-    curvature = 0.275 - 0.125*t
-    v = t*np.sqrt(((1.25 + curvature)*u*u - 0.8*u + lower)/2.2)
-    return ((1.925*u + 0.96*v)[..., None]*RIGHT
-            - v[..., None]*VIEW
-            + (1.25*u*u - 0.8*u - 2.2*v*v)[..., None]*UP)
+# x축 위의 두 꼭짓점은 (±a, 0, 0)이다.
+a, b, c = 0.74, 0.82, 0.82
+theta, t = np.meshgrid(np.linspace(0, 2 * np.pi, 241),
+                       np.linspace(0, 1.42, 120), indexing="ij")
+for sign in (1.0, -1.0):
+    x = sign * a * np.cosh(t)
+    y = b * np.sinh(t) * np.cos(theta)
+    z = c * np.sinh(t) * np.sin(theta)
+    add_surface(pv.StructuredGrid(x, y, z))
+    rim = np.column_stack([x[:, -1], y[:, -1], z[:, -1]])
+    add_curve(rim, dashed=True)
+    add_curve(rim, on_top=False)
 
-s, t = np.meshgrid(np.linspace(-0.9, 1.1, 200), np.linspace(-1, 1, 200), indexing="ij")
-points = saddle_points(s,t)
-surface = pv.StructuredGrid(points[...,0],points[...,1],points[...,2])
-add_surface(surface)
-
-# The underlying surface is
-# P(u,v) = (1.925*u + 0.96*v)*RIGHT - v*VIEW
-#          + (1.25*u**2 - 0.8*u - 2.2*v**2)*UP.
-# Its height Hessian has determinant 2.5*(-4.4) = -11 < 0.
-# The domain is curved to reproduce the source's lower boundaries.
-u = s + (0.35 - 0.115*(s + 0.9))*(1-t*t)
-lower, curvature = 0.70 - 0.30*t, 0.275 - 0.125*t
-v = t*np.sqrt(((1.25+curvature)*u*u - 0.8*u + lower)/2.2)
-du = 1.925*RIGHT + (2.5*u-0.8)[...,None]*UP
-dv = 0.96*RIGHT - VIEW - (4.4*v)[...,None]*UP
-normals = np.cross(du, dv).reshape(-1, 3, order="F")
-
-def apparent_contour(camera):
-    direction = np.array(camera.GetViewPlaneNormal())
-    surface["view_normal"] = normals @ direction
-    curve = surface.contour([0.0], scalars="view_normal")
-    curve.points += 0.002*direction
-    return curve
-
-contour_actor = p.add_mesh(apparent_contour(p.camera), color="black",
-                           line_width=2, lighting=False, reset_camera=False)
-def update_contour(camera, event):
-    contour_actor.mapper.SetInputData(apparent_contour(camera))
-p.camera.AddObserver("ModifiedEvent", update_contour)
-for fixed_s in (-0.9,1.1):
-    tt=np.linspace(-1,1,500)
-    add_curve(saddle_points(np.full_like(tt,fixed_s),tt),on_top=False)
-for fixed_t in (-1,1):
-    ss=np.linspace(-0.9,1.1,500)
-    add_curve(saddle_points(ss,np.full_like(ss,fixed_t)),on_top=False)
-add_axis((1, 0, 0), 4.4, "x", dashed_until=2.35)
-add_axis((0, 1, 0), 4.1, "y", dashed_until=3.25)
-add_axis((0, 0, 1), 2.8, "z")
-finish(5)
+# True perpendicular axes share the origin. Their projection matches the image.
+add_axis((1, 0, 0), 3.30, "x")
+add_axis((0, 1, 0), 10.15, "y")
+add_axis((0, 0, 1), 2.75, "z")
+finish(3)

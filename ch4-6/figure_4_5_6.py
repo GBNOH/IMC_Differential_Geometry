@@ -1,4 +1,4 @@
-"""Figure (6): double cone x^2+y^2=(SLOPE*z)^2 with a common apex at zero.
+"""Figure (6): double cone x^2+y^2=(SLOPE*z)^2 with the singular origin excluded.
 
 Set PYVISTA_SCREENSHOT to save a PNG instead of opening a window.
 """
@@ -150,7 +150,7 @@ def finish(number):
 
 SLOPE, Z_MAX = 0.60, 2.10
 t, h = np.meshgrid(np.linspace(0, 2*np.pi, 240),
-                   np.linspace(0.0, Z_MAX, 130), indexing="ij")
+                   np.linspace(0.015, Z_MAX, 130), indexing="ij")
 for sign in (1.0, -1.0):
     r = SLOPE*h
     add_surface(pv.StructuredGrid(r*np.cos(t), r*np.sin(t), sign*h))
@@ -159,7 +159,7 @@ for sign in (1.0, -1.0):
                 np.full_like(rim_t, sign*Z_MAX)]
     add_curve(rim, dashed=True)
 
-# Small annotation circle centered on the actual singular point.
+# The open circle marks the excluded origin.
 t = np.linspace(0, 2*np.pi, 120)
 add_curve(0.14*(np.cos(t)[:, None]*SCREEN_RIGHT + np.sin(t)[:, None]*SCREEN_UP))
 add_axis((1, 0, 0), 5.45, "x")

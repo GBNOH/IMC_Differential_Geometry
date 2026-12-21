@@ -1,4 +1,4 @@
-"""Figure (3): two genuine hemispherical surfaces facing away from the origin.
+"""Figure (5): hyperbolic paraboloid z = x²/a² - y²/b².
 
 Set PYVISTA_SCREENSHOT to save a PNG instead of opening a window.
 """
@@ -6,22 +6,22 @@ Set PYVISTA_SCREENSHOT to save a PNG instead of opening a window.
 import os
 import numpy as np
 import pyvista as pv
+from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
 
 
-# This particular reference looks along a direction in the xy-plane.
-# Its projection puts +x upward, +y downward, and +z to the right.
-# x and y overlap on the page but remain perpendicular axes in 3-D.
-angle = np.deg2rad(18.0)
-VIEW = np.array([np.sin(angle), np.cos(angle), 0.0])
-CAMERA_UP = np.array([1.0, 0.0, 0.0])
+# The reference has +x lower-right and +y upper-right.
+azimuth, elevation = np.deg2rad([-48.0, 16.5])
+VIEW = np.array([np.cos(elevation)*np.cos(azimuth),
+                 np.cos(elevation)*np.sin(azimuth), np.sin(elevation)])
+CAMERA_UP = np.array([0.0, 0.0, 1.0])
 VIEW = VIEW / np.linalg.norm(VIEW)
 RIGHT = np.cross(CAMERA_UP, VIEW)
 RIGHT /= np.linalg.norm(RIGHT)
 UP = np.cross(VIEW, RIGHT)
 
 save_image = os.environ.get("PYVISTA_SCREENSHOT")
-p = pv.Plotter(off_screen=save_image is not None, window_size=(650, 800))
+p = pv.Plotter(off_screen=save_image is not None, window_size=(1000, 700))
 p.set_background("white")
 p.enable_anti_aliasing("ssaa")
 p.camera_position = [30.0 * VIEW, (0, 0, 0), CAMERA_UP]
@@ -51,6 +51,18 @@ def add_surface(mesh):
     p.add_mesh(mesh, color="#91ECEB", smooth_shading=True, show_edges=False,
                ambient=0.85, diffuse=0.70, specular=0.08, specular_power=18,
                reset_camera=False, render=False)
+    outline = vtkPolyDataSilhouette()
+    outline.SetInputData(mesh)
+    outline.SetCamera(p.camera)
+    outline.SetDirectionToSpecifiedVector()
+    outline.SetVector(*p.camera.GetViewPlaneNormal())
+    # Keep the silhouette correct for both oblique views and mouse rotation.
+    p.camera.AddObserver("ModifiedEvent", lambda camera, event, edge=outline:
+                         edge.SetVector(*camera.GetViewPlaneNormal()))
+    outline.SetEnableFeatureAngle(False)
+    outline.SetBorderEdges(False)  # Rims are drawn separately, often dashed.
+    p.add_mesh(outline, color="#202020", line_width=1.8, lighting=False,
+               reset_camera=False, render=False)
 
 
 def add_curve(points, dashed=False, keep=None, width=2.0, on_top=True, name=None):
@@ -59,7 +71,7 @@ def add_curve(points, dashed=False, keep=None, width=2.0, on_top=True, name=None
         keep = np.ones(len(points), dtype=bool)
     # Only line cells: implicit vertex cells would fill the gaps in dashes.
     mesh = pv.PolyData()
-    mesh.points = points
+    mesh.points = points if on_top else points + 0.002*VIEW
     cells = []
     for i in range(len(points)-1):
         if keep[i] and keep[i+1] and (not dashed or (i//6) % 2 == 0):
@@ -72,32 +84,6 @@ def add_curve(points, dashed=False, keep=None, width=2.0, on_top=True, name=None
                        name=name)
     if on_top:
         front.AddActor(actor)
-
-
-def add_hemisphere_outline(sign, radius, center):
-    """Exact spherical silhouette, recomputed when the camera rotates."""
-    outline = pv.PolyData()
-    angles = np.linspace(0, 2*np.pi, 1000)
-
-    def update(camera, event=None):
-        normal = np.array(camera.GetViewPlaneNormal())
-        normal /= np.linalg.norm(normal)
-        right = np.cross(camera.GetViewUp(), normal)
-        right /= np.linalg.norm(right)
-        up = np.cross(normal, right)
-        points = np.array([sign*center, 0, 0]) + radius * (
-            np.cos(angles)[:, None]*right + np.sin(angles)[:, None]*up
-        )
-        keep = sign*(points[:, 0] - sign*center) <= 1e-10
-        indices = np.flatnonzero(keep[:-1] & keep[1:])
-        outline.points = points
-        outline.lines = np.c_[np.full(len(indices), 2), indices, indices+1].ravel()
-
-    update(p.camera)
-    actor = p.add_mesh(outline, color="black", line_width=1.8,
-                       lighting=False, reset_camera=False, render=False)
-    front.AddActor(actor)
-    p.camera.AddObserver("ModifiedEvent", update)
 
 
 def add_axis(direction, length, label, on_top=True, dashed_until=0.0):
@@ -158,31 +144,22 @@ def finish(number):
         p.show()
 
 
-# Each surface is exactly half a sphere of radius RADIUS.
-# The upper half-sphere opens upward; the lower one opens downward.
-RADIUS = 1.30
-CENTER = 2.05  # Distance from the origin to each sphere's center; must exceed RADIUS.
-assert CENTER > RADIUS > 0
+# 좌표축은 고정하고, 화면에 보일 부분만 잘라낸다.
+a, b = 2.25, 1.67
+x, t = np.meshgrid(np.linspace(-1.40, 2.43, 261),
+                   np.linspace(-1, 1, 301), indexing="ij")
+# x마다 앞뒤 경계의 y값을 정하고 그 사이를 채운다.
+q = (x / a)**2 - 0.20 * x + 0.05 * (x - 0.51)**2
+front_y = -b * np.sqrt(q + 0.75)
+back_y = b * np.sqrt(q + 0.21)
+y = front_y + (back_y - front_y) * (t + 1) / 2
+z = (x / a)**2 - (y / b)**2
+add_surface(pv.StructuredGrid(x, y, z))
+points = np.stack([x, y, z], axis=-1)
+for edge in (points[0], points[-1], points[:, 0], points[:, -1]):
+    add_curve(edge, on_top=False)
 
-theta, phi = np.meshgrid(
-    np.linspace(0, 2*np.pi, 240),
-    np.linspace(0, np.pi/2, 120),
-    indexing="ij",
-)
-for sign in (1.0, -1.0):
-    x = sign * (CENTER - RADIUS * np.cos(phi))
-    y = RADIUS * np.sin(phi) * np.cos(theta)
-    z = RADIUS * np.sin(phi) * np.sin(theta)
-    # (x - sign*CENTER)^2 + y^2 + z^2 = RADIUS^2.
-    add_surface(pv.StructuredGrid(x, y, z))
-    add_hemisphere_outline(sign, RADIUS, CENTER)
-    ring_t = np.linspace(0, 2*np.pi, 480)
-    ring = np.c_[np.full_like(ring_t, sign*CENTER),
-                 RADIUS*np.cos(ring_t), RADIUS*np.sin(ring_t)]
-    add_curve(ring, dashed=True)
-
-# True perpendicular axes share the origin. Their projection matches the image.
-add_axis((1, 0, 0), 3.30, "x")
-add_axis((0, 1, 0), 10.15, "y")
-add_axis((0, 0, 1), 2.75, "z")
-finish(3)
+add_axis((1, 0, 0), 3.75, "x", dashed_until=2.35)
+add_axis((0, 1, 0), 4.65, "y", dashed_until=3.25)
+add_axis((0, 0, 1), 2.10, "z")
+finish(5)

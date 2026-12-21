@@ -1,9 +1,13 @@
+"""Reproduce the textbook drawing of x(u,v)=(u+v,u-v,u^2+v^2)."""
+
 import os
 
 import numpy as np
 import pyvista as pv
 
 
+# The problem does not prescribe a parameter domain.  This cutoff reproduces
+# the depth-to-width ratio of the pictured patch of the paraboloid.
 R_MAX = np.sqrt(2.0)
 # Change only this value to exaggerate or flatten the vertical direction:
 # 1.0 = reference proportions, 1.2 = 20% taller, 0.8 = 20% flatter.
@@ -80,15 +84,11 @@ plotter.enable_anti_aliasing("ssaa")
 # Retain PyVista's default light kit.  It produces the broad cyan-to-white
 # gradation of the source illustration without a plastic-looking PBR material.
 plotter.add_mesh(
-    surface.extract_surface().clean(tolerance=1e-9),
-    color="#91ECEB",
+    surface,
+    color="cyan",
     smooth_shading=True,
+    specular=0.5,
     show_edges=False,
-    ambient=0.85,
-    diffuse=0.90,
-    specular=0.08,
-    specular_power=18,
-    reset_camera=False,
 )
 
 # Low camera elevation gives the top rim the same shallow ellipse as the source.

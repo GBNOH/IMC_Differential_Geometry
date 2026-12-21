@@ -1,0 +1,551 @@
+[
+  {
+    "id": "4.1",
+    "file": "figure_4_1.py",
+    "builder": null,
+    "module": "figure_4_1",
+    "pdf_page": 9,
+    "book_page": 101,
+    "description": "그림 4.1 · 포물면 x(u,v)=(u+v,u−v,u²+v²)."
+  },
+  {
+    "id": "4.2",
+    "file": "figure_4_2.py",
+    "builder": "build_figure",
+    "module": "figure_4_2",
+    "pdf_page": 10,
+    "book_page": 102,
+    "description": "그림 4.2 · 단위원판 (u,v) → (u,v,√(1-u²-v²)), 위쪽 반구면."
+  },
+  {
+    "id": "4.3",
+    "file": "figure_4_3.py",
+    "builder": null,
+    "module": "figure_4_3",
+    "pdf_page": 11,
+    "book_page": 103,
+    "description": "그림 4.3 · 변형한 윤환면 위의 점 p를 포함하는 좌표근방과 그 매개변수 영역."
+  },
+  {
+    "id": "4.4",
+    "file": "figure_4_4.py",
+    "builder": null,
+    "module": "figure_4_4",
+    "pdf_page": 15,
+    "book_page": 107,
+    "description": "그림 4.4 · 곡면의 일부를 xy평면에 사영해서 얻은 국소좌표."
+  },
+  {
+    "id": "4.5_1",
+    "file": "figure_4_5_1.py",
+    "builder": null,
+    "module": "figure_4_5_1",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (1) · 타원면."
+  },
+  {
+    "id": "4.5_2",
+    "file": "figure_4_5_2.py",
+    "builder": null,
+    "module": "figure_4_5_2",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (2) · 일엽쌍곡면."
+  },
+  {
+    "id": "4.5_3",
+    "file": "figure_4_5_3.py",
+    "builder": null,
+    "module": "figure_4_5_3",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (3) · 이엽쌍곡면. x축 위에 두 꼭짓점이 있다."
+  },
+  {
+    "id": "4.5_4",
+    "file": "figure_4_5_4.py",
+    "builder": null,
+    "module": "figure_4_5_4",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (4) · 타원포물면."
+  },
+  {
+    "id": "4.5_5",
+    "file": "figure_4_5_5.py",
+    "builder": null,
+    "module": "figure_4_5_5",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (5) · 쌍곡포물면 z=x²/a²−y²/b²."
+  },
+  {
+    "id": "4.5_6",
+    "file": "figure_4_5_6.py",
+    "builder": null,
+    "module": "figure_4_5_6",
+    "pdf_page": 18,
+    "book_page": 110,
+    "description": "그림 4.5 (6) · 꼭짓점을 제외한 원뿔면."
+  },
+  {
+    "id": "4.6",
+    "file": "figure_4_6.py",
+    "builder": null,
+    "module": "figure_4_6",
+    "pdf_page": 19,
+    "book_page": 111,
+    "description": "그림 4.6 · 평면곡선을 x축 둘레로 회전시켜 얻은 곡면."
+  },
+  {
+    "id": "4.7",
+    "file": "figure_4_7.py",
+    "builder": "build_figure",
+    "module": "figure_4_7",
+    "pdf_page": 22,
+    "book_page": 114,
+    "description": "그림 4.7 · 매개변수곡선 및 편속도벡터 x_u, x_v의 개념도."
+  },
+  {
+    "id": "4.8",
+    "file": "figure_4_8.py",
+    "builder": "build_figure",
+    "module": "figure_4_8",
+    "pdf_page": 23,
+    "book_page": 115,
+    "description": "그림 4.8 · 포물면과 평면 x−y=2v₀의 교선인 u-매개변수곡선."
+  },
+  {
+    "id": "4.9",
+    "file": "figure_4_9.py",
+    "builder": "build_figure",
+    "module": "figure_4_9",
+    "pdf_page": 24,
+    "book_page": 116,
+    "description": "그림 4.9 · 구면 x=r(cos u cos v, sin u cos v, sin v)의 위선과 경선."
+  },
+  {
+    "id": "4.10",
+    "file": "figure_4_10.py",
+    "builder": "build_figure",
+    "module": "figure_4_10",
+    "pdf_page": 25,
+    "book_page": 117,
+    "description": "그림 4.10 · 주면 x(u,v)=(a₁(u),a₂(u),v), 모선과 횡단면곡선."
+  },
+  {
+    "id": "4.11",
+    "file": "figure_4_11.py",
+    "builder": null,
+    "module": "figure_4_11",
+    "pdf_page": 26,
+    "book_page": 118,
+    "description": "그림 4.11 · 회전면의 자오선과 평행원, 회전각 v와 반지름 h(u)."
+  },
+  {
+    "id": "4.12",
+    "file": "figure_4_12.py",
+    "builder": "build_figure",
+    "module": "figure_4_12",
+    "pdf_page": 27,
+    "book_page": 119,
+    "description": "그림 4.12 · 단면원과 윤환면 x=((R+r cos u)cos v,(R+r cos u)sin v,r sin u)."
+  },
+  {
+    "id": "4.13",
+    "file": "figure_4_13.py",
+    "builder": "build_figure",
+    "module": "figure_4_13",
+    "pdf_page": 29,
+    "book_page": 121,
+    "description": "그림 4.13 · 변형한 윤환면 위의 점 p에서 접평면과 두 기저벡터의 일차결합."
+  },
+  {
+    "id": "4.14",
+    "file": "figure_4_14.py",
+    "builder": "build_figure",
+    "module": "figure_4_14",
+    "pdf_page": 30,
+    "book_page": 122,
+    "description": "그림 4.14 · 접평면의 기저 x_u, x_v와 외적을 정규화한 단위법선 U."
+  },
+  {
+    "id": "4.15",
+    "file": "figure_4_15.py",
+    "builder": "build_figure",
+    "module": "figure_4_15",
+    "pdf_page": 32,
+    "book_page": 124,
+    "description": "그림 4.15 · 구면 g=x²+y²+z²-r²의 구배와 접평면."
+  },
+  {
+    "id": "4.16",
+    "file": "figure_4_16.py",
+    "builder": "build_figure",
+    "module": "figure_4_16",
+    "pdf_page": 33,
+    "book_page": 125,
+    "description": "그림 4.16 · 제1기본형식 I=<dx,dx>와 접벡터 dx의 개념도."
+  },
+  {
+    "id": "4.17",
+    "file": "figure_4_17.py",
+    "builder": "build_figure",
+    "module": "figure_4_17",
+    "pdf_page": 37,
+    "book_page": 129,
+    "description": "그림 4.17 · 매개변수 작은 직사각형의 상과 면적요소 |x_u×x_v|du dv."
+  },
+  {
+    "id": "4.18",
+    "file": "figure_4_18.py",
+    "builder": "build_figure",
+    "module": "figure_4_18",
+    "pdf_page": 38,
+    "book_page": 130,
+    "description": "그림 4.18 · 단위법선의 변화 dU는 접평면 안에 놓인다. II=-<dx,dU>."
+  },
+  {
+    "id": "4.19",
+    "file": "figure_4_19.py",
+    "builder": "build_figure",
+    "module": "figure_4_19",
+    "pdf_page": 41,
+    "book_page": 133,
+    "description": "그림 4.19 · 접평면으로부터의 거리 D≈II/2. 이 이차곡면에서는 정확히 일치."
+  },
+  {
+    "id": "4.20",
+    "file": "figure_4_20.py",
+    "builder": "build_figure",
+    "module": "figure_4_20",
+    "pdf_page": 41,
+    "book_page": 133,
+    "description": "그림 4.20 · 타원점, 쌍곡점, 포물점에서 접평면과 곡면이 만나는 모습."
+  },
+  {
+    "id": "4.21",
+    "file": "figure_4_21.py",
+    "builder": "build_figure",
+    "module": "figure_4_21",
+    "pdf_page": 43,
+    "book_page": 135,
+    "description": "그림 4.21 · 윤환면의 바깥쪽과 안쪽에서 가우스곡률의 부호 및 K=0인 두 원."
+  },
+  {
+    "id": "4.22",
+    "file": "figure_4_22.py",
+    "builder": "build_figure",
+    "module": "figure_4_22",
+    "pdf_page": 48,
+    "book_page": 140,
+    "description": "그림 4.22 · 법단면과 경사단면의 곡률벡터, κ_n=κ cos θ."
+  },
+  {
+    "id": "4.23",
+    "file": "figure_4_23.py",
+    "builder": "build_figure",
+    "module": "figure_4_23",
+    "pdf_page": 50,
+    "book_page": 142,
+    "description": "그림 4.23 · z=u²-v²의 원점에서 κ_n(θ)=2cos(2θ), 방향별 부호."
+  },
+  {
+    "id": "4.24",
+    "file": "figure_4_24.py",
+    "builder": "build_figure",
+    "module": "figure_4_24",
+    "pdf_page": 53,
+    "book_page": 145,
+    "description": "그림 4.24 · p=0, x_u=e1, x_v=e2인 국소 몽주곡면."
+  },
+  {
+    "id": "4.25",
+    "file": "figure_4_25.py",
+    "builder": "build_figure",
+    "module": "figure_4_25",
+    "pdf_page": 54,
+    "book_page": 146,
+    "description": "그림 4.25 · 타원점/쌍곡점/포물점에서 뒤팽의 지시곡선."
+  },
+  {
+    "id": "4.26",
+    "file": "figure_4_26.py",
+    "builder": "build_figure",
+    "module": "figure_4_26",
+    "pdf_page": 55,
+    "book_page": 147,
+    "description": "그림 4.26 · z=u²-v², 2x₁²-2x₂²=±1, κ₁=2, κ₂=-2."
+  },
+  {
+    "id": "4.27",
+    "file": "figure_4_27.py",
+    "builder": "build_figure",
+    "module": "figure_4_27",
+    "pdf_page": 56,
+    "book_page": 148,
+    "description": "그림 4.27 · z=u²-2v², 2x₁²-4x₂²=±1, κ₁=2, κ₂=-4."
+  },
+  {
+    "id": "4.28",
+    "file": "figure_4_28.py",
+    "builder": "build_figure",
+    "module": "figure_4_28",
+    "pdf_page": 69,
+    "book_page": 161,
+    "description": "그림 4.28 · 나선면 (u cos v,u sin v,bv) 및 안장곡면 (u,v,uv)."
+  },
+  {
+    "id": "5.1",
+    "file": "figure_5_1.py",
+    "builder": "build_figure",
+    "module": "figure_5_1",
+    "pdf_page": 80,
+    "book_page": 172,
+    "description": "그림 5.1 · p=(2,1,0), v=(-1,0,2), W=(x²,0,yz), ∇_v W=(-4,0,2)."
+  },
+  {
+    "id": "5.2",
+    "file": "figure_5_2.py",
+    "builder": "build_figure",
+    "module": "figure_5_2",
+    "pdf_page": 85,
+    "book_page": 177,
+    "description": "그림 5.2 · 뫼비우스 띠. 중심선을 한 바퀴 따라가면 연속 법선이 뒤집힌다."
+  },
+  {
+    "id": "5.3",
+    "file": "figure_5_3.py",
+    "builder": "build_figure",
+    "module": "figure_5_3",
+    "pdf_page": 86,
+    "book_page": 178,
+    "description": "그림 5.3 · S_p(v)=-dU_p(v)는 접평면 안의 벡터."
+  },
+  {
+    "id": "5.4",
+    "file": "figure_5_4.py",
+    "builder": "build_figure",
+    "module": "figure_5_4",
+    "pdf_page": 87,
+    "book_page": 179,
+    "description": "그림 5.4 · 바깥 법선의 구면 S=-Id/r, 평면 S=0, 원주면의 주곡률 -1/r,0."
+  },
+  {
+    "id": "5.5",
+    "file": "figure_5_5.py",
+    "builder": "build_figure",
+    "module": "figure_5_5",
+    "pdf_page": 90,
+    "book_page": 182,
+    "description": "그림 5.5 · 정리 5.9에서 곡선의 가속도 α″와 그 법선 성분 ⟨α″, U⟩."
+  },
+  {
+    "id": "5.6",
+    "file": "figure_5_6.py",
+    "builder": "build_figure",
+    "module": "figure_5_6",
+    "pdf_page": 91,
+    "book_page": 183,
+    "description": "그림 5.6 · 곡선의 κN을 곡면의 단위법선에 투영한 법곡률 κ_n."
+  },
+  {
+    "id": "5.7",
+    "file": "figure_5_7.py",
+    "builder": "build_figure",
+    "module": "figure_5_7",
+    "pdf_page": 91,
+    "book_page": 183,
+    "description": "그림 5.7 · 법단면이 U 쪽/반대쪽으로 휘어질 때 κ_n의 부호."
+  },
+  {
+    "id": "5.8",
+    "file": "figure_5_8.py",
+    "builder": "build_figure",
+    "module": "figure_5_8",
+    "pdf_page": 94,
+    "book_page": 186,
+    "description": "그림 5.8 · 접평면의 단위원 u=cosθ e₁+sinθ e₂."
+  },
+  {
+    "id": "5.9",
+    "file": "figure_5_9.py",
+    "builder": "build_figure",
+    "module": "figure_5_9",
+    "pdf_page": 94,
+    "book_page": 186,
+    "description": "그림 5.9 · Euler 공식 κ_n=κ₂+(κ₁-κ₂)cos²θ의 포물선 표현."
+  },
+  {
+    "id": "5.10",
+    "file": "figure_5_10.py",
+    "builder": "build_figure",
+    "module": "figure_5_10",
+    "pdf_page": 96,
+    "book_page": 188,
+    "description": "그림 5.10 · 주방향 e₁, e₂와 주곡률의 부호로 구분한 타원점, 쌍곡점, 포물점."
+  },
+  {
+    "id": "5.11",
+    "file": "figure_5_11.py",
+    "builder": "build_figure",
+    "module": "figure_5_11",
+    "pdf_page": 99,
+    "book_page": 191,
+    "description": "그림 5.11 · 곡면과 평면이 일정한 각으로 만나는 교선은 주곡선 (구면의 위선)."
+  },
+  {
+    "id": "5.12",
+    "file": "figure_5_12.py",
+    "builder": "build_figure",
+    "module": "figure_5_12",
+    "pdf_page": 104,
+    "book_page": 196,
+    "description": "그림 5.12 · 평면의 직선, 구면의 대원, 원주면의 나선은 측지선."
+  },
+  {
+    "id": "5.13",
+    "file": "figure_5_13.py",
+    "builder": "build_figure",
+    "module": "figure_5_13",
+    "pdf_page": 106,
+    "book_page": 198,
+    "description": "그림 5.13 · x축 주위 회전면 (g(u),h(u)cos v,h(u)sin v)의 곡률 구성."
+  },
+  {
+    "id": "5.14",
+    "file": "figure_5_14.py",
+    "builder": "build_figure",
+    "module": "figure_5_14",
+    "pdf_page": 124,
+    "book_page": 216,
+    "description": "그림 5.14 · E₁,E₂는 단위접벡터, E₃=E₁×E₂는 단위법선인 맞춤표구장."
+  },
+  {
+    "id": "5.15",
+    "file": "figure_5_15.py",
+    "builder": "build_figure",
+    "module": "figure_5_15",
+    "pdf_page": 125,
+    "book_page": 217,
+    "description": "그림 5.15 · 원주면 및 양 극점을 뺀 구면의 맞춤표구장."
+  },
+  {
+    "id": "6.1",
+    "file": "figure_6_1.py",
+    "builder": "build_figure",
+    "module": "figure_6_1",
+    "pdf_page": 135,
+    "book_page": 227,
+    "description": "그림 6.1 · S=0인 연결곡면은 한 평면에 놓임, <α(t)-p,U>=0."
+  },
+  {
+    "id": "6.2",
+    "file": "figure_6_2.py",
+    "builder": "build_figure",
+    "module": "figure_6_2",
+    "pdf_page": 138,
+    "book_page": 230,
+    "description": "그림 6.2 · 콤팩트 곡면에서 |x|²가 최대인 점의 접평면과 지지구면."
+  },
+  {
+    "id": "6.3",
+    "file": "figure_6_3.py",
+    "builder": "build_figure",
+    "module": "figure_6_3",
+    "pdf_page": 151,
+    "book_page": 243,
+    "description": "그림 6.3 · 자기 교점이 있는 조르당호와 닫힌 단순 조르당호."
+  },
+  {
+    "id": "6.4",
+    "file": "figure_6_4.py",
+    "builder": "build_figure",
+    "module": "figure_6_4",
+    "pdf_page": 152,
+    "book_page": 244,
+    "description": "그림 6.4 · 닫힌 사각영역의 곡면상, 경계 ∂x=α+β-γ-δ."
+  },
+  {
+    "id": "6.5",
+    "file": "figure_6_5.py",
+    "builder": "build_figure",
+    "module": "figure_6_5",
+    "pdf_page": 153,
+    "book_page": 245,
+    "description": "그림 6.5 · 곡면 사각형의 꼭짓점에서 내각 i_j와 외각 ε_j=π-i_j."
+  },
+  {
+    "id": "6.6",
+    "file": "figure_6_6.py",
+    "builder": "build_figure",
+    "module": "figure_6_6",
+    "pdf_page": 154,
+    "book_page": 246,
+    "description": "그림 6.6 · 공통변과 꼭짓점을 공유하는 곡면의 직사각형 분할."
+  },
+  {
+    "id": "6.7",
+    "file": "figure_6_7.py",
+    "builder": "build_figure",
+    "module": "figure_6_7",
+    "pdf_page": 155,
+    "book_page": 247,
+    "description": "그림 6.7 · 육면체/삼각기둥을 구면으로 팽창. V-E+F=8-12+6=6-9+5=2."
+  },
+  {
+    "id": "6.8",
+    "file": "figure_6_8.py",
+    "builder": "build_figure",
+    "module": "figure_6_8",
+    "pdf_page": 155,
+    "book_page": 247,
+    "description": "그림 6.8 · 윤환면의 4개 사각형 분할. 주기적 동일시로 V=4,E=8,F=4."
+  },
+  {
+    "id": "6.9",
+    "file": "figure_6_9.py",
+    "builder": "build_figure",
+    "module": "figure_6_9",
+    "pdf_page": 156,
+    "book_page": 248,
+    "description": "그림 6.9 · 토러스를 연결합하여 손잡이를 하나 늘리면 χ는 2 감소."
+  },
+  {
+    "id": "6.10",
+    "file": "figure_6_10.py",
+    "builder": "build_figure",
+    "module": "figure_6_10",
+    "pdf_page": 156,
+    "book_page": 248,
+    "description": "그림 6.10 · 종수 h=0,1,2인 콤팩트 유향곡면의 χ=2(1-h)."
+  },
+  {
+    "id": "6.11",
+    "file": "figure_6_11.py",
+    "builder": "build_figure",
+    "module": "figure_6_11",
+    "pdf_page": 157,
+    "book_page": 249,
+    "description": "그림 6.11 · 공통변의 경계적분은 상쇄되고 정점의 내각은 2π를 이룬다."
+  },
+  {
+    "id": "6.12",
+    "file": "figure_6_12.py",
+    "builder": "build_figure",
+    "module": "figure_6_12",
+    "pdf_page": 159,
+    "book_page": 251,
+    "description": "그림 6.12 · 곡면 삼각형을 변의 중점과 내부점을 이용해 세 사각형으로 분할."
+  },
+  {
+    "id": "6.13",
+    "file": "figure_6_13.py",
+    "builder": "build_figure",
+    "module": "figure_6_13",
+    "pdf_page": 160,
+    "book_page": 252,
+    "description": "그림 6.13 · 평면, 구면, 의구면 위에 그린 측지삼각형의 내각 합."
+  }
+]
