@@ -1,23 +1,26 @@
 """그림 6.10. 손잡이 수와 오일러 지표 (교재 248쪽, 정리 6.15)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
 import vtkmodules.vtkRenderingMatplotlib
 from scipy.spatial import Delaunay
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import xyz
+from modules.style import PYVISTA_INK as INK
+
 TAU = 2 * np.pi
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2700, 960), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
@@ -34,7 +37,6 @@ def build_figure(off_screen=False):
                                  reset_camera=False, render=False)
         overlay.AddActor(actor)
         return actor
-
 
     def surface(vertices, faces, shade):
         mesh = pv.PolyData(vertices, np.c_[np.full(len(faces), 3), faces])

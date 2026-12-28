@@ -1,26 +1,25 @@
 """그림 6.9. 손잡이가 하나인 구면과 윤환면의 연결합 (교재 248쪽)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkRenderer
 import vtkmodules.vtkRenderingMatplotlib
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import grid, xyz
+from modules.style import PYVISTA_INK as INK
+
 TAU = 2 * np.pi
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2000, 1000), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
@@ -37,7 +36,6 @@ def build_figure(off_screen=False):
                                  reset_camera=False, render=False)
         overlay.AddActor(actor)
         return actor
-
 
     def surface(points, shade, sphere=False):
         mesh = pv.StructuredGrid(*np.moveaxis(points, -1, 0))

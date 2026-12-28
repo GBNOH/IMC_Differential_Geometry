@@ -1,26 +1,25 @@
 """그림 6.8. 윤환면의 다각형분할 (교재 247쪽, 예제 6.4.2)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
 import vtkmodules.vtkRenderingMatplotlib
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import grid, xyz
+from modules.style import PYVISTA_INK as INK
+
 TAU = 2 * np.pi
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(1600, 1150), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
@@ -37,7 +36,6 @@ def build_figure(off_screen=False):
                                  reset_camera=False, render=False)
         overlay.AddActor(actor)
         return actor
-
 
     tilt = 0.55
     depth = np.sqrt(1 - tilt**2)

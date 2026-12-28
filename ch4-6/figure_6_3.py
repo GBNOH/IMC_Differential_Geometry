@@ -1,18 +1,23 @@
 """그림 6.3. 조르당호와 닫힌 단순 조르당호 (교재 243쪽)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from scipy.interpolate import CubicSpline
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.style import PYVISTA_INK as INK
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(shape=(1, 2), window_size=(2160, 1056),
                          off_screen=off_screen, border=False)
     plotter.set_background("white", all_renderers=True)

@@ -3,26 +3,25 @@
 PDF 53쪽, 교재 145쪽. PYVISTA_SCREENSHOT으로 PNG 경로를 지정한다.
 """
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 import vtkmodules.vtkRenderingMatplotlib
-from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
+from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
+from modules.geometry import grid, xyz
+from modules.pyvista_tools import make_overlay_renderer, panel_curve_drawer, set_font
+from modules.style import PYVISTA_INK as INK
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     panels = 1
     plotter = pv.Plotter(
         shape=(1, panels),
@@ -35,18 +34,9 @@ def build_figure(off_screen=False):
     framing_points = [[] for _ in range(panels)]
     surfaces = []
     overlays = []
-    plotter.render_window.SetNumberOfLayers(2)
     for column in range(panels):
         plotter.subplot(0, column)
-        overlay = vtkRenderer()
-        overlay.SetViewport(*plotter.renderer.GetViewport())
-        overlay.SetLayer(1)
-        overlay.SetActiveCamera(plotter.camera)
-        overlay.SetPreserveColorBuffer(True)
-        overlay.SetPreserveDepthBuffer(False)
-        overlay.InteractiveOff()
-        plotter.render_window.AddRenderer(overlay)
-        overlays.append(overlay)
+        overlays.append(make_overlay_renderer(plotter))
 
     def add_surface(points, panel=1, opacity=1.0):
         plotter.subplot(0, panel - 1)
@@ -99,33 +89,9 @@ def build_figure(off_screen=False):
         update_direction(plotter.camera)
         plotter.camera.AddObserver("ModifiedEvent", update_direction)
 
-    def add_curve(points, panel=1, color=INK, width=2, dash=None, name=""):
-        plotter.subplot(0, panel - 1)
-        points = np.asarray(points, float)
-        framing_points[panel - 1].append(points)
-        if dash:
-            # Sample by arc length so two-point construction lines can also be dashed.
-            length = np.r_[
-                0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))
-            ]
-            distance = np.linspace(0, length[-1], 10*max(1,round(length[-1]/0.11))+1)
-            points = np.column_stack(
-                [np.interp(distance, length, axis) for axis in points.T]
-            )
-        indices = np.arange(len(points) - 1)
-        if dash:
-            indices = indices[indices // 5 % 2 == 0]
-        line = pv.PolyData()
-        line.points = points
-        line.lines = np.c_[np.full(len(indices), 2), indices, indices + 1].ravel()
-        return plotter.add_mesh(
-            line,
-            color=color,
-            line_width=width,
-            lighting=False,
-            reset_camera=False,
-            render=False,
-        )
+    add_curve = panel_curve_drawer(
+        plotter, framing_points, overlays, dash_length=0.11
+    )
 
     def add_text(position, label, panel=1):
         plotter.subplot(0, panel - 1)
@@ -144,19 +110,6 @@ def build_figure(off_screen=False):
         prop.SetVerticalJustificationToCentered()
         overlays[panel - 1].AddActor(actor)
         return actor
-
-    def set_font(prop):
-        for filename in [
-            os.environ.get("FIGURE_FONT"),
-            "/System/Library/Fonts/AppleSDGothicNeo.ttc",
-            "C:/Windows/Fonts/malgun.ttf",
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        ]:
-            if filename and Path(filename).is_file():
-                prop.SetFontFamilyAsString("File")
-                prop.SetFontFile(filename)
-                return
-        prop.SetFontFamilyToTimes()
 
     def add_point(position, label="", panel=1, color=INK):
         plotter.subplot(0, panel - 1)

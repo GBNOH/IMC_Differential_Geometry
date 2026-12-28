@@ -8,7 +8,7 @@ import numpy as np
 import pyvista as pv
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(1800, 1170), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")

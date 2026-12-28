@@ -1,23 +1,25 @@
 """그림 6.4. 닫힌 사각영역과 2차원 단편의 경계 (교재 244쪽)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
+from modules.geometry import xyz
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2400, 940), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
-
 
     from vtkmodules.vtkRenderingCore import vtkRenderer
     plotter.render_window.SetNumberOfLayers(2)

@@ -3,28 +3,19 @@
 PDF 160쪽, 교재 252쪽. PYVISTA_SCREENSHOT으로 PNG 경로를 지정한다.
 """
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def unit(v):
-    v = np.asarray(v, dtype=float)
-    length = np.linalg.norm(v, axis=-1, keepdims=True)
-    if np.any(length < 1e-12):
-        raise ValueError("A zero vector has no unit direction.")
-    return v / length
+from modules.geometry import grid, unit, xyz
 
 
 def pseudosphere(u, v):
@@ -33,8 +24,7 @@ def pseudosphere(u, v):
                np.arccosh(v) - np.sqrt(v**2 - 1) / v)
 
 
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2800, 980), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")

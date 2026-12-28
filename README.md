@@ -1,5 +1,9 @@
 # IMC Differential Geometry
 
+**학생용 실습** [1~6장 전체 31개 절과 함수 안내](labs/README.md)에서
+시작하세요. 예를 들어 저장소 루트에서 `python labs/ch4_1.py`를 실행하면
+SymPy로 구한 성분별 미분 과정과 관찰점의 계산값을 두 좌표곡선 및 접벡터와 함께 볼 수 있습니다.
+
 기존 교재의 Mathematica 구현을 Python으로 이관하고, 미분기하학의 주요 기하적
 대상을 시각화하는 학부 수준의 코드북 프로젝트입니다. 교재의 수학적 내용과 기존
 구현 의도를 유지하면서 Python 기반의 계산 및 대화형 2D·3D 시각화로 재구성하는
@@ -26,11 +30,12 @@
 |---|---|
 | NumPy | 배열 처리와 수치 계산 |
 | Plotly | 대화형 2D·3D 시각화 |
+| PyVista | 교재 본문의 3D 곡선·곡면 시각화 |
 | SciPy | 과학 계산과 수치해석 |
 | SymPy | 수식의 기호 연산 |
 | Geomstats | 미분기하학과 리만기하학 계산 |
 
-신규 시각화는 Plotly를 기본으로 작성합니다. 위 목록에 없는 라이브러리가 필요한
+본문 그림에는 Plotly와 PyVista를 병행합니다. 위 목록에 없는 라이브러리가 필요한
 경우에는 도입 목적과 활용 범위를 팀에 공유한 후 결정합니다.
 
 > 현재 루트의 `main.py`는 Matplotlib으로 작성된 초기 예제입니다. 프로젝트의
@@ -242,7 +247,7 @@ python -m venv .venv
 
 ```powershell
 python -m pip install --upgrade pip
-pip install numpy plotly scipy sympy geomstats
+python -m pip install numpy plotly pyvista matplotlib scipy sympy geomstats
 ```
 
 의존성 버전이 확정되면 루트의 `requirements.txt` 또는 `pyproject.toml`을 기준으로
@@ -254,19 +259,32 @@ pip install numpy plotly scipy sympy geomstats
 - 파일명은 내용을 알 수 있는 영문 `snake_case`를 사용합니다.
 - 코드 상단에 구현한 개념, 주요 수식과 실행 결과를 설명합니다.
 - 수식의 기호와 코드의 변수명은 가능한 한 일관되게 사용합니다.
-- 3D 시각화는 Plotly를 기본으로 사용합니다.
+- 본문 그림은 Plotly 또는 PyVista로, 연습문제와 임용시험은 Plotly로 작성합니다.
 - 반복되는 계산, 좌표 변환 및 시각화 기능은 `modules/`로 분리합니다.
 - 공통 모듈을 수정할 때는 이를 사용하는 다른 챕터에 미치는 영향을 확인합니다.
-- 실행 코드에는 가능한 한 `main()` 함수와 다음 진입점을 사용합니다.
+- 본문 그림은 `build_figure()`에서 그림 객체를 반환합니다. 모듈을 불러오거나
+  그림을 생성할 때 창을 열지 않습니다. 출력과 저장은 직접 실행할 때만 처리합니다.
+- 공통 좌표 계산은 `modules/geometry.py`, 표시 기본값은 `modules/style.py`에 둡니다.
+  그림별 투영 방향이나 점선 간격 등은 해당 그림 파일에서 지정합니다.
+
+저장소 루트에서 본문 그림을 재사용하는 예입니다. PyVista 그림은
+`off_screen=True`로 생성할 수 있으며 사용 후 `close()`로 자원을 해제합니다.
 
 ```python
-def main():
-    """계산과 시각화를 실행합니다."""
-    pass
+from importlib import import_module
 
+curve = import_module("ch1-3.figure_3_2").build_figure()
+surface = import_module("ch4-6.figure_4_5_1").build_figure(off_screen=True)
+try:
+    print(len(curve.data), surface.bounds)
+finally:
+    surface.close()
+```
 
-if __name__ == "__main__":
-    main()
+본문 그림의 생성과 연습문제·실습을 함께 검사하려면 다음 명령을 실행합니다.
+
+```powershell
+python -m unittest modules.test_figures exercises.test_exercises labs.test_labs
 ```
 
 ## 실행

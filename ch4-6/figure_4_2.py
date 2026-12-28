@@ -11,18 +11,14 @@ import pyvista as pv
 import sys
 import vtkmodules.vtkRenderingMatplotlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from modules.pyvista_tools import add_arrow, add_curve, billboard_label, make_overlay_renderer
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import xyz
+from modules.pyvista_tools import add_arrow, add_curve, billboard_label, fix_left_panel, make_overlay_renderer
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x,y,z), axis=-1)
-
-
-from modules.pyvista_tools import fix_left_panel
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2400,860), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
