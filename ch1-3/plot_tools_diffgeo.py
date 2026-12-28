@@ -27,7 +27,7 @@ from modules.coordinate_axes import (
     _get_subplot_refs_2d, _validate_subplot_args, add_coordinate_axes_2d,
     add_coordinate_axes_3d,
 )
-from modules.pyvista_tools import INK, SURFACE_COLOR
+from modules.pyvista_tools import INK, SURFACE_COLOR, show_plotter
 
 
 # =============================================================================
@@ -812,16 +812,19 @@ def create_figure_3d(
     window_size=(900, 700),
     background="white",
     shape=None,
+    off_screen=None,
 ):
+    if off_screen is None and os.environ.get("PYVISTA_SCREENSHOT"):
+        off_screen = True
     fig = pv.Plotter(shape=shape or (1, 1), window_size=window_size, border=False,
-                     off_screen=True if os.environ.get("PYVISTA_SCREENSHOT") else None)
+                     off_screen=off_screen)
     fig.set_background(background, all_renderers=True)
     fig.enable_anti_aliasing("ssaa")
     return fig
 
 
 
-def show_figure_3d(fig, *, view="oblique"):
+def frame_figure_3d(fig, *, view="oblique"):
     # 한 그림 안에서 평면도와 공간도를 나란히 볼 때는 시점을 따로 지정한다.
     panels = list(fig.renderers)
     views = [view] * len(panels) if isinstance(view, str) else list(view)
@@ -829,7 +832,11 @@ def show_figure_3d(fig, *, view="oblique"):
         raise ValueError("각 패널의 시점을 하나씩 지정하세요.")
     for renderer, direction in zip(panels, views):
         drawing.frame_camera(renderer, fig.window_size, view=direction)
-    drawing.show_plotter(fig)
+    return fig
+
+
+def show_figure_3d(fig, *, view="oblique"):
+    show_plotter(frame_figure_3d(fig, view=view))
 
 
 def add_points_3d(

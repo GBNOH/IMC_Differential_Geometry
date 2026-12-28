@@ -16,6 +16,7 @@ import numpy as np
 import pyvista as pv
 from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 
+from . import style
 from modules.pyvista_tools import (
     billboard_label,
     create_plotter,
@@ -89,11 +90,12 @@ class QuadricScene:
         projection: ViewProjection | None = None,
         window_size: tuple[int, int] = (900, 800),
         *,
+        off_screen: bool | None = None,
         silhouettes: bool = True,
         curve_depth_offset: float = 0.0,
     ):
         self.projection = oblique_projection() if projection is None else projection
-        self.plotter = create_plotter(window_size=window_size)
+        self.plotter = create_plotter(window_size=window_size, off_screen=off_screen)
         self.plotter.camera_position = [
             30.0 * self.projection.direction,
             (0.0, 0.0, 0.0),
@@ -116,7 +118,7 @@ class QuadricScene:
         self.framing_points.append(surface.points)
         self.plotter.add_mesh(
             surface,
-            color="#91ECEB",
+            color=style.PYVISTA_SURFACE,
             smooth_shading=True,
             show_edges=False,
             ambient=0.85,
@@ -143,8 +145,8 @@ class QuadricScene:
             outline.SetBorderEdges(False)
             self.plotter.add_mesh(
                 outline,
-                color="#202020",
-                line_width=1.8,
+                color=style.PYVISTA_INK,
+                line_width=style.PYVISTA_OUTLINE_WIDTH,
                 lighting=False,
                 reset_camera=False,
                 render=False,
@@ -157,7 +159,7 @@ class QuadricScene:
         points,
         dashed: bool = False,
         keep=None,
-        width: float = 2.0,
+        width: float = style.PYVISTA_PANEL_WIDTH,
         on_top: bool = True,
         name: str | None = None,
     ):
@@ -170,7 +172,7 @@ class QuadricScene:
             return None
         actor = self.plotter.add_mesh(
             mesh,
-            color="#202020",
+            color=style.PYVISTA_INK,
             line_width=width,
             lighting=False,
             reset_camera=False,
@@ -260,7 +262,7 @@ class QuadricScene:
         actor = self.plotter.add_mesh(
             outline,
             color="black",
-            line_width=1.8,
+            line_width=style.PYVISTA_OUTLINE_WIDTH,
             lighting=False,
             reset_camera=False,
             render=False,

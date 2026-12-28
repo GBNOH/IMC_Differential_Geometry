@@ -10,7 +10,9 @@ from matplotlib.path import Path as Polygon
 from scipy.interpolate import CubicSpline
 from scipy.spatial import Delaunay, cKDTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from modules.pyvista_tools import (
     add_axis, add_curve, billboard_label, create_plotter, make_overlay_renderer, show_plotter,
 )
@@ -77,8 +79,8 @@ def deformed_torus():
     return mesh, [front[:len(outer)], front[len(outer):n]]
 
 
-def build_figure():
-    plotter = create_plotter((2460,1830))
+def build_figure(off_screen=None):
+    plotter = create_plotter((2460,1830), off_screen=off_screen)
     overlay = make_overlay_renderer(plotter)
     labels = make_overlay_renderer(plotter)
     plotter.render_window.SetNumberOfLayers(3)

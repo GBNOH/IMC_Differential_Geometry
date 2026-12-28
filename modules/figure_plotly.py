@@ -10,31 +10,11 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from . import style
+from .geometry import grid, sphere, unit, xyz
+from .style import ACCENT, INK, SURFACE as CYAN
+
 TAU = 2 * np.pi
-CYAN = "#83e5e5"
-INK = "#202d35"
-ACCENT = "#008d98"
-
-
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def unit(v):
-    v = np.asarray(v, dtype=float)
-    length = np.linalg.norm(v, axis=-1, keepdims=True)
-    if np.any(length < 1e-12):
-        raise ValueError("A zero vector has no unit direction.")
-    return v / length
-
-
-def sphere(u, v, r=1):
-    """경도 u, 위도 v."""
-    return xyz(r*np.cos(v)*np.cos(u), r*np.cos(v)*np.sin(u), r*np.sin(v))
 
 
 def torus(u, v, R=2, r=.65):
@@ -60,12 +40,12 @@ class Drawing:
                                template="plotly_white", showlegend=False,
                                width=max(950, 480*len(panels)), height=700,
                                margin=dict(l=15, r=15, t=90, b=30),
-                               font=dict(family="Arial, sans-serif", size=15))
+                               font=dict(family=style.FONT_FAMILY, size=style.FONT_SIZE))
         for i in range(len(panels)):
             self.fig.update_scenes(
                 xaxis=dict(visible=False), yaxis=dict(visible=False), zaxis=dict(visible=False),
                 aspectmode="data", camera=dict(projection=dict(type="orthographic"),
-                eye=dict(x=1.6, y=-2.1, z=1.45)), row=1, col=i+1)
+                eye=dict(zip("xyz", style.CAMERA_EYE))), row=1, col=i+1)
 
     def add(self, trace, panel=1):
         self.fig.add_trace(trace, row=1, col=panel)
@@ -81,7 +61,7 @@ class Drawing:
             opacity=opacity, hoverinfo="skip", lighting=dict(ambient=.7, diffuse=.75,
             specular=.08, roughness=.85)), panel)
 
-    def curve(self, p, panel=1, color=INK, width=3, dash=None, name=""):
+    def curve(self, p, panel=1, color=INK, width=style.CURVE_WIDTH, dash=None, name=""):
         p = np.asarray(p, dtype=float)
         self.add(go.Scatter3d(x=p[:, 0], y=p[:, 1], z=p[:, 2], mode="lines",
             line=dict(color=color, width=width, dash=dash or "solid"),
@@ -103,7 +83,7 @@ class Drawing:
         length = np.linalg.norm(v)
         if length < 1e-10:
             return
-        self.curve([p, p+v], panel, color=color, width=4)
+        self.curve([p, p+v], panel, color=color, width=style.VECTOR_WIDTH)
         self.add(go.Cone(x=[p[0]+v[0]], y=[p[1]+v[1]], z=[p[2]+v[2]],
             u=[v[0]/length], v=[v[1]/length], w=[v[2]/length], anchor="tip",
             sizemode="absolute", sizeref=min(.16, length*.2),
@@ -157,9 +137,9 @@ class Drawing:
         t = np.linspace(*u_range, 140)
         s = np.linspace(*v_range, 140)
         for u in np.linspace(*u_range, n):
-            self.curve(f(np.full_like(s, u), s), panel, width=1)
+            self.curve(f(np.full_like(s, u), s), panel, width=style.GRID_WIDTH)
         for v in np.linspace(*v_range, n):
-            self.curve(f(t, np.full_like(t, v)), panel, width=1)
+            self.curve(f(t, np.full_like(t, v)), panel, width=style.GRID_WIDTH)
 
 
 def run(builder, figure_id):

@@ -1,6 +1,7 @@
 """그림 6.12. 곡면 삼각형의 직사각형분할 (교재 251쪽)."""
 
 import os
+import sys
 import vtkmodules.vtkRenderingMatplotlib
 import argparse
 from pathlib import Path
@@ -8,13 +9,13 @@ import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import xyz
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2300, 1340), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")

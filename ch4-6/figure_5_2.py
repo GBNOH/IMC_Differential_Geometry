@@ -15,7 +15,7 @@ def mobius(u, v):
     return np.stack((radius*np.cos(u), radius*np.sin(u), v*np.sin(u/2)), axis=-1)
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(1440, 1100), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")

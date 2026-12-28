@@ -1,24 +1,26 @@
 """그림 6.5. 2차원 단편의 내각과 외각 (교재 245쪽, 정의 6.7)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from scipy.interpolate import CubicSpline
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
+from modules.geometry import xyz
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(1800, 1200), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
-
 
     from vtkmodules.vtkRenderingCore import vtkRenderer
     plotter.render_window.SetNumberOfLayers(2)
@@ -28,7 +30,6 @@ def build_figure(off_screen=False):
     labels.SetPreserveColorBuffer(True)
     labels.InteractiveOff()
     plotter.render_window.AddRenderer(labels)
-
 
     def sheet(points):
         mesh = pv.StructuredGrid(*np.moveaxis(points, -1, 0))

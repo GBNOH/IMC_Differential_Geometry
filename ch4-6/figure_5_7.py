@@ -1,17 +1,22 @@
 """그림 5.7. 법단면이 휘는 방향과 법곡률의 부호 (교재 183쪽)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.style import PYVISTA_INK as INK
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(shape=(1, 2), window_size=(2000, 945),
                          off_screen=off_screen, border=False)
     plotter.set_background("white", all_renderers=True)

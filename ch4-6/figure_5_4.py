@@ -3,33 +3,28 @@
 PDF 185쪽, 교재 179쪽. PYVISTA_SCREENSHOT으로 PNG 경로를 지정한다.
 """
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
-from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
+from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import grid, sphere, xyz
+from modules.pyvista_tools import make_overlay_renderer
+from modules.style import PYVISTA_INK as INK
+
 TAU = 2 * np.pi
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def sphere(u, v, r=1):
-    """경도 u, 위도 v."""
-    return xyz(r * np.cos(v) * np.cos(u), r * np.cos(v) * np.sin(u), r * np.sin(v))
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     panels = 3
     plotter = pv.Plotter(
         shape=(1, panels),
@@ -40,19 +35,9 @@ def build_figure(off_screen=False):
     plotter.set_background("white", all_renderers=True)
     plotter.enable_anti_aliasing("ssaa")
     overlays = []
-    plotter.render_window.SetNumberOfLayers(2)
     for column in range(panels):
         plotter.subplot(0, column)
-        overlay = vtkRenderer()
-        overlay.SetViewport(*plotter.renderer.GetViewport())
-        overlay.SetLayer(1)
-        overlay.SetActiveCamera(plotter.camera)
-        overlay.SetPreserveColorBuffer(True)
-        overlay.SetPreserveDepthBuffer(False)
-        overlay.InteractiveOff()
-        plotter.render_window.AddRenderer(overlay)
-        overlays.append(overlay)
-
+        overlays.append(make_overlay_renderer(plotter))
 
     def sheet(panel, points):
         plotter.subplot(0, panel-1)

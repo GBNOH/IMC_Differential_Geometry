@@ -15,18 +15,19 @@ import vtkmodules.vtkRenderingMatplotlib  # Register VTK mathematical text.
 from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D, vtkRenderer
 
+from . import style
+from .style import PYVISTA_INK as INK, PYVISTA_SURFACE as SURFACE_COLOR
 
-INK = "#202020"
-SURFACE_COLOR = "#91ECEB"
 
-
-def create_plotter(window_size=(1200, 800)):
+def create_plotter(window_size=(1200, 800), *, off_screen=None):
     """Create a white, antialiased scene; importing this module opens no window."""
+    if off_screen is None and os.environ.get("PYVISTA_SCREENSHOT"):
+        off_screen = True
     plotter = pv.Plotter(
-        off_screen=bool(os.environ.get("PYVISTA_SCREENSHOT")),
+        off_screen=off_screen,
         window_size=window_size,
     )
-    plotter.set_background("white")
+    plotter.set_background(style.BACKGROUND)
     plotter.enable_anti_aliasing("ssaa")
     return plotter
 
@@ -139,7 +140,7 @@ def dashed_segment(start, end, dash_count=10, occupied_fraction=0.56):
     return mesh
 
 
-def add_curve(plotter, points, dashed=False, on_top=True, width=1.4,
+def add_curve(plotter, points, dashed=False, on_top=True, width=style.PYVISTA_CURVE_WIDTH,
               front=None, color=INK, name=None, opacity=1.0):
     """Add a continuous or dashed curve, optionally to the foreground layer."""
     mesh = curve_mesh(points, dashed=dashed)
@@ -185,8 +186,8 @@ def billboard_label(plotter, point, text, size=27, front=None,
     return actor
 
 
-def add_arrow(plotter, start, end, tip=0.12, radius=0.045, front=None, width=1.5,
-              color=INK, opacity=1.0):
+def add_arrow(plotter, start, end, tip=0.12, radius=0.045, front=None, width=style.PYVISTA_ARROW_WIDTH,
+              color=INK, opacity=1.0, *, tip_color=None):
     """Draw a thin shaft and a cone tip, optionally overlaid on the surface."""
     start, end = _points_array([start, end])
     direction = end - start
@@ -198,7 +199,7 @@ def add_arrow(plotter, start, end, tip=0.12, radius=0.045, front=None, width=1.5
     actor = plotter.add_mesh(
         pv.Cone(center=end - 0.5 * tip * direction, direction=direction,
                 height=tip, radius=radius, resolution=32),
-        color=color, opacity=opacity, lighting=False, reset_camera=False, render=False,
+        color=color if tip_color is None else tip_color, opacity=opacity, lighting=False, reset_camera=False, render=False,
     )
     if front is not None:
         front.AddActor(actor)
@@ -319,3 +320,48 @@ def fix_left_panel(plotter, split, pivot):
     camera.SetFocalPoint(pivot,0,0)
     camera.SetWindowCenter((span*fraction-2*pivot)/(span*(1-fraction)),0)
     return fraction
+
+
+def set_font(prop):
+    """Pick an available font for Korean labels, respecting FIGURE_FONT."""
+    for filename in (
+        os.environ.get("FIGURE_FONT"),
+        "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+        "C:/Windows/Fonts/malgun.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    ):
+        if filename and Path(filename).is_file():
+            prop.SetFontFamilyAsString("File")
+            prop.SetFontFile(filename)
+            return
+    prop.SetFontFamilyToTimes()
+
+
+def panel_curve_drawer(plotter, framing_points, overlays, *, dash_length=0.13,
+                       dash_count=None, foreground_only=False, raise_dashes=False):
+    """Bind a curve drawing function to a figure's one-based panels and camera bounds."""
+    def add_curve(points, panel=1, color=INK, width=style.PYVISTA_PANEL_WIDTH,
+                  dash=None, name="", *, on_top=False):
+        plotter.subplot(0, panel - 1)
+        points = np.asarray(points, float)
+        framing_points[panel - 1].append(points)
+        if dash:
+            # Equal arc lengths keep dashes uniform even on two-point segments.
+            length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+            step = dash_length[panel - 1] if isinstance(dash_length, tuple) else dash_length
+            count = dash_count or max(1, round(length[-1] / step))
+            distance = np.linspace(0, length[-1], 10 * count + 1)
+            points = np.column_stack([np.interp(distance, length, axis) for axis in points.T])
+
+        mesh = curve_mesh(points, dashed=dash, dash_edges=5)
+        actor = plotter.add_mesh(
+            mesh, color=color, line_width=width, lighting=False,
+            reset_camera=False, render=False,
+        )
+        if foreground_only:
+            plotter.renderer.RemoveActor(actor)
+        if foreground_only or on_top or (raise_dashes and dash):
+            overlays[panel - 1].AddActor(actor)
+        return actor
+
+    return add_curve

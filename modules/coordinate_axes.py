@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from .pyvista_tools import INK, add_axis, add_curve, billboard_label, label_layer
+# 평면 연습문제는 VTK 없이 Plotly만으로 실행할 수 있다.
+from .style import AXIS_WIDTH, PYVISTA_INK as INK
 
 
 def _validate_subplot_args(row=None, col=None):
@@ -33,7 +34,7 @@ def add_coordinate_axes_2d(
     y_range,
     *,
     axis_color=INK,
-    width=2,
+    width=AXIS_WIDTH,
     show_labels=True,
     x_label="x",
     y_label="y",
@@ -147,7 +148,7 @@ def add_coordinate_axes_3d(
     *,
     axis_length=1.0,
     axis_color=INK,
-    line_width=2,
+    line_width=AXIS_WIDTH,
     show_labels=True,
     font_size=16,
     positive_only=False,
@@ -156,6 +157,8 @@ def add_coordinate_axes_3d(
     col=None,
     labels=(r"$x$", r"$y$", r"$z$"),
 ):
+    from .pyvista_tools import add_axis, add_curve, billboard_label, label_layer
+
     _validate_subplot_args(row, col)
     if row is not None:
         fig.subplot(row, col)

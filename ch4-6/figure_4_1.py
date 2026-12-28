@@ -7,7 +7,9 @@ import numpy as np
 import pyvista as pv
 import vtkmodules.vtkRenderingMatplotlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from modules.paraboloid_geometry import paraboloid_points
 from modules.pyvista_tools import (
     add_arrow, add_curve, billboard_label, create_plotter, make_overlay_renderer, show_plotter,
@@ -17,8 +19,8 @@ R_MAX = np.sqrt(2.0)
 HEIGHT_SCALE = 1.0
 
 
-def build_figure():
-    plotter = create_plotter((2160, 1680))
+def build_figure(off_screen=None):
+    plotter = create_plotter((2160, 1680), off_screen=off_screen)
     front = make_overlay_renderer(plotter)
     r, theta = np.meshgrid(np.linspace(0, R_MAX, 121), np.linspace(0, 2*np.pi, 721))
     points = paraboloid_points(r*np.cos(theta), r*np.sin(theta), HEIGHT_SCALE)

@@ -1,20 +1,23 @@
 """그림 6.1. 모양연산자가 0인 연결곡면 (교재 227쪽, 정리 6.1)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from scipy.interpolate import CubicSpline
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
+from modules.geometry import xyz
 
 
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     plotter = pv.Plotter(window_size=(2100, 1020), off_screen=off_screen)
     plotter.set_background("white")
     plotter.enable_anti_aliasing("ssaa")
@@ -45,7 +48,6 @@ def build_figure(off_screen=False):
         prop.SetVerticalJustificationToCentered()
         actor.SetDisplayOffset(dx, dy)
         plotter.add_actor(actor, reset_camera=False, render=False)
-
 
     # 평면 위에서 p와 q를 잇는 곡선은 자유롭게 고를 수 있다.
     knots = np.array([

@@ -7,14 +7,13 @@ import numpy as np
 import pyvista as pv
 import vtkmodules.vtkRenderingMatplotlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import xyz
 from modules.pyvista_tools import (
-    add_arrow, add_curve, billboard_label, create_plotter, make_overlay_renderer, show_plotter,
+    add_arrow, add_curve, billboard_label, create_plotter, fix_left_panel, make_overlay_renderer, show_plotter,
 )
-
-
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
 
 
 def height(x, y):
@@ -40,11 +39,8 @@ def torus():
     return xyz(x,y,z)
 
 
-from modules.pyvista_tools import fix_left_panel
-
-
-def build_figure():
-    plotter = create_plotter((2520,940))
+def build_figure(off_screen=None):
+    plotter = create_plotter((2520,940), off_screen=off_screen)
     front = make_overlay_renderer(plotter)
     labels = make_overlay_renderer(plotter)
     plotter.render_window.SetNumberOfLayers(3)

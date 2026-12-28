@@ -1,27 +1,26 @@
 """그림 5.10. 주곡률의 부호에 따른 점의 분류 (교재 188쪽)."""
 
-import os
 import argparse
+import os
+import sys
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 from vtkmodules.vtkRenderingCore import vtkRenderer, vtkBillboardTextActor3D
 import vtkmodules.vtkRenderingMatplotlib
 from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette
 
-INK = "#202020"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from modules.geometry import grid, xyz
+from modules.style import PYVISTA_INK as INK
+
 TAU = 2 * np.pi
 
 
-def xyz(x, y, z):
-    return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
-
-
-def grid(a=(-1, 1), b=(-1, 1), n=55):
-    return np.meshgrid(np.linspace(*a, n), np.linspace(*b, n), indexing="ij")
-
-
-def build_figure(off_screen=False):
+def build_figure(off_screen=None):
     panels = 3
     cells = [(0, 0), (0, 1), (1, 0)]
     plotter = pv.Plotter(
@@ -45,7 +44,6 @@ def build_figure(off_screen=False):
         overlay.InteractiveOff()
         plotter.render_window.AddRenderer(overlay)
         overlays.append(overlay)
-
 
     def sheet(panel, points):
         plotter.subplot(*cells[panel-1])
